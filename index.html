@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIRE Calculator — Singapore</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --forest:#1F3D31;
+    --forest-deep:#152A22;
+    --gold:#B8892B;
+    --gold-soft:#EFE1C2;
+    --cream:#F7F4EC;
+    --paper:#FFFFFF;
+    --ink:#1B231D;
+    --line: rgba(27,35,29,0.14);
+    --line-soft: rgba(27,35,29,0.08);
+    --good:#2F6B4F;
+    --warn:#B4442E;
+    --amber:#B8892B;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--cream);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{ max-width:920px; margin:0 auto; padding:0 20px 90px; }
+
+  /* ---------- app shell / sidebar ---------- */
+  .app-shell{ display:flex; align-items:flex-start; max-width:1180px; margin:0 auto; }
+  .sidebar{
+    width:230px;
+    flex:0 0 230px;
+    padding:18px 14px 40px;
+    position:sticky;
+    top:0;
+    align-self:flex-start;
+    max-height:100vh;
+    overflow-y:auto;
+  }
+  .sidebar-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:10px;
+  }
+  .sidebar-head h3{ font-size:13px; text-transform:uppercase; letter-spacing:0.06em; color:rgba(27,35,29,0.55); font-family:'IBM Plex Mono', monospace; font-weight:600; }
+  .privacy-btn{
+    width:28px;height:28px;
+    border-radius:50%;
+    border:1px solid var(--line);
+    background:var(--paper);
+    cursor:pointer;
+    font-size:13px;
+    display:flex; align-items:center; justify-content:center;
+    flex:0 0 auto;
+  }
+  .privacy-btn.on{ background:var(--forest); border-color:var(--forest); color:var(--cream); }
+  .sidebar-note{ font-size:11px; color:rgba(27,35,29,0.45); line-height:1.5; margin-bottom:12px; }
+  .client-list{ margin-bottom:12px; }
+  .client-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:6px;
+    padding:9px 10px;
+    border-radius:3px;
+    cursor:pointer;
+    font-size:13px;
+    margin-bottom:3px;
+    border:1px solid transparent;
+  }
+  .client-row:hover{ background:rgba(31,61,49,0.06); }
+  .client-row.active{ background:var(--gold-soft); border-color:var(--gold); font-weight:600; }
+  .client-row .cname{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .client-row .cdel{ background:none; border:none; color:rgba(27,35,29,0.3); cursor:pointer; font-size:13px; flex:0 0 auto; }
+  .client-row .cdel:hover{ color:var(--warn); }
+  .client-empty{ font-size:12px; color:rgba(27,35,29,0.45); padding:8px 4px; }
+  .sidebar .btn{ width:100%; text-align:center; margin-top:0; }
+  .main-scroll{ flex:1; min-width:0; }
+  @media (max-width:860px){
+    .app-shell{ display:block; }
+    .sidebar{ width:auto; position:static; max-height:none; padding:14px 20px 0; }
+    .client-list{ display:flex; overflow-x:auto; gap:6px; padding-bottom:6px; }
+    .client-row{ flex:0 0 auto; margin-bottom:0; }
+  }
+
+  .client-bar{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:6px;
+  }
+  .client-bar input[type=text]{
+    flex:1;
+    min-width:180px;
+    padding:9px 10px;
+    border:1px solid var(--line);
+    border-radius:2px;
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:14px;
+    background:var(--paper);
+  }
+  .save-status{ font-size:12px; color:rgba(27,35,29,0.5); font-family:'IBM Plex Mono', monospace; }
+  h1,h2,h3{ font-family:'Fraunces', serif; font-weight:600; margin:0 0 6px; color:var(--forest-deep); }
+  p{ line-height:1.6; margin:0 0 10px; }
+  .muted{ color:rgba(27,35,29,0.6); }
+  .num{ font-family:'IBM Plex Mono', monospace; }
+
+  header.top{
+    background:var(--forest);
+    color:var(--cream);
+    padding:34px 20px 26px;
+    margin-bottom:24px;
+  }
+  header.top .inner{ max-width:920px; margin:0 auto; }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--gold);
+    font-weight:600;
+    display:block;
+    margin-bottom:8px;
+  }
+  header.top h1{ color:var(--paper); font-size:28px; margin-bottom:8px; }
+  header.top p{ color:rgba(247,244,236,0.78); max-width:560px; font-size:14.5px; margin-bottom:0; }
+
+  section.card{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:3px;
+    padding:22px 22px 20px;
+    margin-bottom:18px;
+  }
+  section.card h2{ font-size:18px; }
+  .card .kicker{
+    display:block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:rgba(27,35,29,0.45);
+    font-weight:600;
+    margin-bottom:4px;
+  }
+
+  /* ---------- input grid ---------- */
+  .input-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:16px;
+    margin-top:14px;
+  }
+  @media (max-width:640px){ .input-grid{ grid-template-columns:1fr 1fr; } }
+  .field label{
+    display:block;
+    font-size:11.5px;
+    font-weight:600;
+    color:rgba(27,35,29,0.6);
+    margin-bottom:6px;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+  }
+  .field input[type=number]{
+    width:100%;
+    padding:9px 10px;
+    border:1px solid var(--line);
+    border-radius:2px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:14px;
+    background:var(--cream);
+    color:var(--ink);
+  }
+  .field input[type=number]:focus{ outline:2px solid var(--gold); outline-offset:1px; }
+  .age-presets{ display:flex; gap:5px; margin-top:6px; }
+  .age-chip{
+    flex:1;
+    padding:5px 0;
+    border:1px solid var(--line);
+    border-radius:2px;
+    background:var(--paper);
+    color:var(--forest);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .age-chip:hover{ background:var(--gold-soft); }
+  .age-chip.active{ background:var(--forest); color:var(--paper); border-color:var(--forest); }
+
+  /* ---------- sliders ---------- */
+  .slider-block{ margin-top:16px; }
+  .slider-row{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:6px;
+    padding:12px 0;
+    border-bottom:1px solid var(--line-soft);
+  }
+  .slider-row:last-child{ border-bottom:none; }
+  .slider-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+  }
+  .slider-top .lbl{ font-size:13.5px; font-weight:600; }
+  .slider-top .val{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:14px;
+    font-weight:600;
+    color:var(--forest);
+    background:var(--gold-soft);
+    padding:2px 9px;
+    border-radius:12px;
+  }
+  input[type=range]{
+    -webkit-appearance:none;
+    width:100%;
+    height:4px;
+    border-radius:4px;
+    background:var(--line);
+    outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;
+    width:17px;height:17px;
+    border-radius:50%;
+    background:var(--forest);
+    border:2px solid var(--paper);
+    box-shadow:0 0 0 1px var(--forest);
+    cursor:pointer;
+    margin-top:-1px;
+  }
+  input[type=range]::-moz-range-thumb{
+    width:17px;height:17px;
+    border-radius:50%;
+    background:var(--forest);
+    border:2px solid var(--paper);
+    box-shadow:0 0 0 1px var(--forest);
+    cursor:pointer;
+  }
+  .slider-hint{ font-size:11.5px; color:rgba(27,35,29,0.5); }
+
+  /* ---------- toggle ---------- */
+  .toggle-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-top:14px;
+  }
+  .switch{
+    width:38px;height:22px;
+    border-radius:12px;
+    background:var(--line);
+    position:relative;
+    cursor:pointer;
+    flex:0 0 auto;
+    transition:background .15s ease;
+  }
+  .switch.on{ background:var(--forest); }
+  .switch::after{
+    content:'';
+    position:absolute;
+    top:2px;left:2px;
+    width:18px;height:18px;
+    border-radius:50%;
+    background:var(--paper);
+    transition:left .15s ease;
+  }
+  .switch.on::after{ left:18px; }
+  .toggle-row .t-label{ font-size:13.5px; font-weight:600; }
+
+  /* ---------- expense table ---------- */
+  table.exp-table{ width:100%; border-collapse:collapse; margin-top:14px; }
+  table.exp-table th{
+    text-align:left;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:rgba(27,35,29,0.45);
+    font-weight:600;
+    padding-bottom:8px;
+    border-bottom:1px solid var(--line);
+  }
+  table.exp-table td{
+    padding:8px 0;
+    border-bottom:1px solid var(--line-soft);
+    font-size:14px;
+    vertical-align:middle;
+  }
+  table.exp-table input[type=text]{
+    width:100%;
+    border:none;
+    background:transparent;
+    font-family:'IBM Plex Sans', sans-serif;
+    font-size:14px;
+    padding:4px 2px;
+  }
+  table.exp-table input[type=text]:focus{ outline:1px solid var(--gold); }
+  table.exp-table input[type=number]{
+    width:100px;
+    border:1px solid var(--line);
+    border-radius:2px;
+    padding:6px 8px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13.5px;
+    background:var(--cream);
+    text-align:right;
+  }
+  .exp-remove{
+    background:none;
+    border:none;
+    color:rgba(27,35,29,0.35);
+    cursor:pointer;
+    font-size:16px;
+    padding:2px 6px;
+  }
+  .exp-remove:hover{ color:var(--warn); }
+  .exp-total-row td{ font-weight:700; border-bottom:none; padding-top:12px; }
+  .exp-total-row .val{ font-family:'IBM Plex Mono', monospace; }
+
+  .btn{
+    font-family:'IBM Plex Sans', sans-serif;
+    font-weight:600;
+    font-size:13.5px;
+    padding:9px 16px;
+    border-radius:2px;
+    border:1px solid var(--forest);
+    background:transparent;
+    color:var(--forest);
+    cursor:pointer;
+    margin-top:12px;
+  }
+  .btn:hover{ background:rgba(31,61,49,0.06); }
+  .btn.primary{ background:var(--forest); color:var(--paper); }
+  .btn.primary:hover{ background:var(--forest-deep); }
+
+  /* ---------- results ---------- */
+  .result-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+    margin-top:6px;
+  }
+  @media (max-width:640px){ .result-grid{ grid-template-columns:1fr; } }
+  .result-tile{
+    border:1px solid var(--line);
+    border-radius:3px;
+    padding:16px;
+    background:var(--cream);
+  }
+  .result-tile .r-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    color:rgba(27,35,29,0.5);
+    font-weight:600;
+    margin-bottom:6px;
+  }
+  .result-tile .r-value{
+    font-family:'Fraunces', serif;
+    font-size:26px;
+    font-weight:600;
+    color:var(--forest-deep);
+  }
+  .result-tile .r-sub{ font-size:12px; color:rgba(27,35,29,0.55); margin-top:4px; }
+  .result-tile.wide{ grid-column:1 / -1; }
+
+  .status-banner{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:14px 16px;
+    border-radius:3px;
+    margin:16px 0 4px;
+    font-size:14px;
+  }
+  .status-banner.good{ background:rgba(47,107,79,0.1); border:1px solid rgba(47,107,79,0.3); color:var(--good); }
+  .status-banner.warn{ background:rgba(180,68,46,0.08); border:1px solid rgba(180,68,46,0.3); color:var(--warn); }
+  .status-banner strong{ font-family:'Fraunces', serif; font-size:15px; }
+
+  /* ---------- chart ---------- */
+  .chart-legend{ display:flex; gap:18px; margin-top:10px; flex-wrap:wrap; }
+  .chart-legend .li{ display:flex; align-items:center; gap:6px; font-size:12px; color:rgba(27,35,29,0.65); }
+  .chart-legend .sw{ width:14px; height:3px; border-radius:2px; }
+
+  /* ---------- year table ---------- */
+  .year-table-wrap{ max-height:360px; overflow-y:auto; overflow-x:auto; margin-top:12px; border:1px solid var(--line); border-radius:3px; }
+  table.year-table{ width:100%; border-collapse:collapse; font-size:13px; }
+  table.year-table thead th{
+    position:sticky; top:0;
+    background:var(--forest);
+    color:var(--cream);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    font-weight:600;
+    padding:9px 10px;
+    text-align:right;
+  }
+  table.year-table thead th:first-child{ text-align:left; }
+  table.year-table td{
+    padding:7px 10px;
+    text-align:right;
+    border-bottom:1px solid var(--line-soft);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+  }
+  table.year-table td:first-child{ text-align:left; font-family:'IBM Plex Sans', sans-serif; font-weight:600; }
+  table.year-table tr.depleted td{ color:var(--warn); background:rgba(180,68,46,0.05); }
+  table.year-table td.surplus{ color:var(--good); }
+  table.year-table tr:nth-child(even){ background:rgba(27,35,29,0.02); }
+
+  .footnote{ font-size:12px; color:rgba(27,35,29,0.5); margin-top:14px; line-height:1.6; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="inner">
+    <span class="eyebrow">Retirement planning · Singapore</span>
+    <h1>FIRE Calculator</h1>
+    <p>Work out how much you need at retirement to fund your desired lifestyle to whatever age you plan for — accounting for inflation, investment returns, CPF LIFE payouts, and any existing income plans.</p>
+  </div>
+</header>
+
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-head">
+      <h3>Clients</h3>
+      <button class="privacy-btn on" id="privacyBtn" onclick="togglePrivacy()" title="Toggle privacy mode">🔒</button>
+    </div>
+    <p class="sidebar-note">Saved to this browser (or Claude's preview storage, if viewing here) only — never uploaded or shared.</p>
+    <div class="client-list" id="clientList"><div class="client-empty">Loading…</div></div>
+    <button class="btn" onclick="newClient()">+ New client</button>
+  </aside>
+
+  <div class="main-scroll">
+  <div class="wrap">
+
+  <!-- ============ CLIENT NAME ============ -->
+  <section class="card">
+    <span class="kicker">Client</span>
+    <h2>Scenario</h2>
+    <div class="client-bar">
+      <input type="text" id="clientNameInput" placeholder="Client name (e.g. Tan Wei Ming)">
+      <button class="btn primary" onclick="saveCurrentClient()">Save client</button>
+      <span class="save-status" id="saveStatus"></span>
+    </div>
+    <p class="muted" style="font-size:12.5px; margin-top:2px;">Not saved yet? All fields below still work — nothing is written to storage until you save a client name.</p>
+  </section>
+
+  <!-- ============ INPUTS: AGES & SAVINGS ============ -->
+  <section class="card">
+    <span class="kicker">Step 1</span>
+    <h2>Timeline &amp; current savings</h2>
+    <div class="input-grid">
+      <div class="field"><label>Current age</label><input type="number" id="currentAge" value="35" min="18" max="80"></div>
+      <div class="field"><label>Target retirement age</label><input type="number" id="retirementAge" value="55" min="30" max="85"></div>
+      <div class="field">
+        <label>Plan to age</label>
+        <input type="number" id="lifeExpectancy" value="85" min="70" max="100">
+        <div class="age-presets">
+          <button type="button" class="age-chip" onclick="setLifeExpectancy(85)">85</button>
+          <button type="button" class="age-chip" onclick="setLifeExpectancy(90)">90</button>
+          <button type="button" class="age-chip" onclick="setLifeExpectancy(95)">95</button>
+          <button type="button" class="age-chip" onclick="setLifeExpectancy(100)">100</button>
+        </div>
+      </div>
+      <div class="field"><label>Current retirement savings ($)</label><input type="number" id="currentSavings" value="50000" min="0" step="1000"></div>
+    </div>
+  </section>
+
+  <!-- ============ INPUTS: RATES ============ -->
+  <section class="card">
+    <span class="kicker">Step 2</span>
+    <h2>Inflation assumption</h2>
+    <p class="muted" style="font-size:13px;">Drag to adjust. Default reflects Singapore's long-run average inflation — edit to match your own view.</p>
+    <div class="slider-block">
+      <div class="slider-row">
+        <div class="slider-top"><span class="lbl">Inflation rate</span><span class="val" id="inflationVal">3.0%</span></div>
+        <input type="range" id="inflation" min="0" max="6" step="0.1" value="3.0">
+        <span class="slider-hint">Applied every year, both before and during retirement</span>
+      </div>
+    </div>
+    <p class="footnote" style="margin-top:10px;">No investment return is assumed anywhere in this calculator — savings are treated as held flat in nominal dollars, not growing. This makes the required nest egg a conservative (higher) figure than one that assumes investment growth.</p>
+  </section>
+
+  <!-- ============ INPUTS: CPF LIFE ============ -->
+  <section class="card">
+    <span class="kicker">Step 3</span>
+    <h2>CPF LIFE payout</h2>
+    <div class="toggle-row">
+      <div class="switch on" id="cpfToggle" onclick="toggleCPF()"></div>
+      <span class="t-label">Offset retirement expenses with an estimated CPF LIFE payout</span>
+    </div>
+    <div class="input-grid" id="cpfInputs" style="margin-top:14px;">
+      <div class="field"><label>Estimated monthly CPF LIFE payout ($)</label><input type="number" id="cpfMonthly" value="1670" min="0" step="10"></div>
+      <div class="field"><label>Payout starts at age</label><input type="number" id="cpfStartAge" value="65" min="65" max="70"></div>
+    </div>
+    <p class="footnote" style="margin-top:10px;">This is a placeholder estimate — actual CPF LIFE payouts depend on your Retirement Account balance and plan (Standard, Basic, or Escalating) at the point of payout. Kept flat in nominal dollars here rather than inflated, in line with the Standard Plan.</p>
+  </section>
+
+  <!-- ============ EXISTING INCOME PLANS ============ -->
+  <section class="card">
+    <span class="kicker">Step 4</span>
+    <h2>Existing plans that pay out during retirement</h2>
+    <p class="muted" style="font-size:13px;">Annuities, endowments, or other policies already in force that provide income on top of CPF LIFE. Each stacks on top of CPF LIFE for the age range you set.</p>
+    <table class="exp-table">
+      <thead><tr><th>Plan</th><th style="text-align:right;">Monthly ($)</th><th style="text-align:right;">From age</th><th style="text-align:right;">To age</th><th></th></tr></thead>
+      <tbody id="incomeBody"></tbody>
+    </table>
+    <button class="btn" onclick="addIncomeRow('New plan', 0, 65, 85)">+ Add plan</button>
+  </section>
+
+  <!-- ============ LUMP SUM PAYOUTS ============ -->
+  <section class="card">
+    <span class="kicker">Step 5</span>
+    <h2>Existing plans that pay out a lump sum during retirement</h2>
+    <p class="muted" style="font-size:13px;">Endowment maturities, single-premium plan payouts, or any one-time payout landing at a specific age. Each reduces the corpus draw-down for that year only — the reduced need then continues compounding forward.</p>
+    <table class="exp-table">
+      <thead><tr><th>Plan</th><th style="text-align:right;">Lump sum ($)</th><th style="text-align:right;">At age</th><th></th></tr></thead>
+      <tbody id="lumpSumBody"></tbody>
+    </table>
+    <button class="btn" onclick="addLumpSumRow('New plan', 0, 70)">+ Add lump sum</button>
+  </section>
+
+  <!-- ============ EXPENSE TABLE ============ -->
+  <section class="card">
+    <span class="kicker">Step 6</span>
+    <h2>Desired monthly expenses in retirement</h2>
+    <p class="muted" style="font-size:13px;">In today's dollars. Edit categories and amounts to reflect the lifestyle you actually want — not just current spending.</p>
+    <table class="exp-table">
+      <thead><tr><th>Category</th><th style="text-align:right;">Monthly ($)</th><th></th></tr></thead>
+      <tbody id="expenseBody"></tbody>
+      <tfoot>
+        <tr class="exp-total-row">
+          <td>Total monthly expense</td>
+          <td style="text-align:right;" class="val" id="expenseTotal">$0</td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+    <button class="btn" onclick="addExpenseRow('New category', 0)">+ Add category</button>
+  </section>
+
+  <!-- ============ INSURANCE PREMIUMS ============ -->
+  <section class="card">
+    <span class="kicker">Step 7</span>
+    <h2>Insurance premiums continuing into retirement</h2>
+    <p class="muted" style="font-size:13px;">Any policy premiums still being paid during retirement — kept flat in nominal dollars, since premiums typically don't inflate the way lifestyle expenses do.</p>
+    <table class="exp-table">
+      <thead><tr><th>Policy</th><th style="text-align:right;">Monthly premium ($)</th><th></th></tr></thead>
+      <tbody id="premiumBody"></tbody>
+      <tfoot>
+        <tr class="exp-total-row">
+          <td>Total monthly premiums</td>
+          <td style="text-align:right;" class="val" id="premiumTotal">$0</td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+    <button class="btn" onclick="addPremiumRow('New policy', 0)">+ Add policy</button>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section class="card">
+    <span class="kicker">Results</span>
+    <h2>What you'll need</h2>
+
+    <div class="result-grid">
+      <div class="result-tile">
+        <div class="r-label">Required nest egg at retirement</div>
+        <div class="r-value" id="outCorpus">$0</div>
+        <div class="r-sub">In dollars at age of retirement, funds expenses to your planned age</div>
+      </div>
+      <div class="result-tile">
+        <div class="r-label">Monthly expense in the first year of retirement</div>
+        <div class="r-value" id="outFirstExpense">$0</div>
+        <div class="r-sub">Today's expenses inflated to your retirement age</div>
+      </div>
+      <div class="result-tile">
+        <div class="r-label">Required monthly savings from now</div>
+        <div class="r-value" id="outRequiredSavings">$0</div>
+        <div class="r-sub">To close the gap between current savings and the required nest egg</div>
+      </div>
+      <div class="result-tile">
+        <div class="r-label">If no further contributions are made</div>
+        <div class="r-value" id="outProjectedOutcome">—</div>
+        <div class="r-sub" id="outProjectedSub">Based on current savings alone, held flat with no growth assumed</div>
+      </div>
+    </div>
+
+    <div class="status-banner" id="statusBanner"></div>
+
+    <h3 style="margin-top:26px; font-size:16px;">Corpus over time</h3>
+    <svg id="chart" width="100%" height="260" viewBox="0 0 880 260" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="chart-legend">
+      <div class="li"><span class="sw" style="background:var(--gold);"></span>Required glide path (funds exactly to age of plan)</div>
+      <div class="li"><span class="sw" style="background:var(--forest);"></span>Current savings alone, no further contributions</div>
+    </div>
+
+    <h3 style="margin-top:26px; font-size:16px;">Year-by-year drawdown, retirement to age of plan</h3>
+    <div class="year-table-wrap">
+      <table class="year-table">
+        <thead>
+          <tr><th>Age</th><th>Monthly expense</th><th>+ Insurance premium</th><th>CPF LIFE offset</th><th>Existing plans</th><th>Lump sum</th><th>Net monthly need</th><th>Corpus, start of year</th></tr>
+        </thead>
+        <tbody id="yearTableBody"></tbody>
+      </table>
+    </div>
+    <p class="footnote">Figures are illustrative estimates for education purposes, not financial advice. They do not model taxes, CPF contribution/withdrawal rules, Medisave, healthcare cost inflation (typically higher than general inflation), or market volatility — actual outcomes will vary. Please review actual CPF projections at cpf.gov.sg and validate assumptions before using with a client.</p>
+  </section>
+
+  </div>
+  </div>
+</div>
+
+<script>
+/* ---------------- default expense rows ---------------- */
+let expenseRows = [
+  {cat:'Housing (mortgage / rental / conservancy)', amt:1200},
+  {cat:'Food & groceries', amt:800},
+  {cat:'Transport', amt:300},
+  {cat:'Utilities & household', amt:250},
+  {cat:'Healthcare & insurance', amt:400},
+  {cat:'Leisure, travel & hobbies', amt:500},
+  {cat:'Family support', amt:300},
+  {cat:'Miscellaneous / buffer', amt:250}
+];
+let rowId = 0;
+
+function renderExpenseTable(){
+  const body = document.getElementById('expenseBody');
+  body.innerHTML = '';
+  expenseRows.forEach((row, idx)=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="text" value="${row.cat}" oninput="updateExpenseCat(${idx}, this.value)"></td>
+      <td style="text-align:right;"><input type="number" value="${row.amt}" min="0" step="10" oninput="updateExpenseAmt(${idx}, this.value)"></td>
+      <td><button class="exp-remove" onclick="removeExpenseRow(${idx})" title="Remove">✕</button></td>`;
+    body.appendChild(tr);
+  });
+  updateExpenseTotal();
+}
+function updateExpenseCat(idx, val){ expenseRows[idx].cat = val; scheduleAutosave(); }
+function updateExpenseAmt(idx, val){ expenseRows[idx].amt = parseFloat(val) || 0; updateExpenseTotal(); recalc(); scheduleAutosave(); }
+function removeExpenseRow(idx){ expenseRows.splice(idx,1); renderExpenseTable(); recalc(); scheduleAutosave(); }
+function addExpenseRow(cat, amt){ expenseRows.push({cat, amt}); renderExpenseTable(); recalc(); scheduleAutosave(); }
+function updateExpenseTotal(){
+  const total = expenseRows.reduce((s,r)=>s+r.amt, 0);
+  document.getElementById('expenseTotal').textContent = fmt(total);
+}
+
+/* ---------------- insurance premiums (no inflation) ---------------- */
+let premiumRows = [];
+
+function renderPremiumTable(){
+  const body = document.getElementById('premiumBody');
+  if(premiumRows.length === 0){
+    body.innerHTML = '<tr><td colspan="3" class="muted" style="padding:10px 0; border-bottom:none;">No ongoing premiums added yet.</td></tr>';
+  } else {
+    body.innerHTML = '';
+    premiumRows.forEach((row, idx)=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><input type="text" value="${row.name}" oninput="updatePremiumField(${idx}, 'name', this.value)"></td>
+        <td style="text-align:right;"><input type="number" value="${row.amt}" min="0" step="10" oninput="updatePremiumField(${idx}, 'amt', this.value)"></td>
+        <td><button class="exp-remove" onclick="removePremiumRow(${idx})" title="Remove">✕</button></td>`;
+      body.appendChild(tr);
+    });
+  }
+  updatePremiumTotal();
+}
+function updatePremiumField(idx, field, val){
+  premiumRows[idx][field] = (field === 'name') ? val : (parseFloat(val) || 0);
+  updatePremiumTotal();
+  recalc();
+  scheduleAutosave();
+}
+function removePremiumRow(idx){ premiumRows.splice(idx,1); renderPremiumTable(); recalc(); scheduleAutosave(); }
+function addPremiumRow(name, amt){ premiumRows.push({name, amt}); renderPremiumTable(); recalc(); scheduleAutosave(); }
+function updatePremiumTotal(){
+  const total = premiumRows.reduce((s,r)=>s+r.amt, 0);
+  document.getElementById('premiumTotal').textContent = fmt(total);
+}
+
+/* ---------------- existing income plans ---------------- */
+let incomePlans = [];
+
+function renderIncomeTable(){
+  const body = document.getElementById('incomeBody');
+  if(incomePlans.length === 0){
+    body.innerHTML = '<tr><td colspan="5" class="muted" style="padding:10px 0; border-bottom:none;">No existing plans added yet.</td></tr>';
+    return;
+  }
+  body.innerHTML = '';
+  incomePlans.forEach((row, idx)=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="text" value="${row.name}" oninput="updateIncomeField(${idx}, 'name', this.value)"></td>
+      <td style="text-align:right;"><input type="number" value="${row.monthly}" min="0" step="10" oninput="updateIncomeField(${idx}, 'monthly', this.value)"></td>
+      <td style="text-align:right;"><input type="number" value="${row.startAge}" min="0" max="120" oninput="updateIncomeField(${idx}, 'startAge', this.value)"></td>
+      <td style="text-align:right;"><input type="number" value="${row.endAge}" min="0" max="120" oninput="updateIncomeField(${idx}, 'endAge', this.value)"></td>
+      <td><button class="exp-remove" onclick="removeIncomeRow(${idx})" title="Remove">✕</button></td>`;
+    body.appendChild(tr);
+  });
+}
+function updateIncomeField(idx, field, val){
+  incomePlans[idx][field] = (field === 'name') ? val : (parseFloat(val) || 0);
+  recalc();
+  scheduleAutosave();
+}
+function removeIncomeRow(idx){ incomePlans.splice(idx,1); renderIncomeTable(); recalc(); scheduleAutosave(); }
+function addIncomeRow(name, monthly, startAge, endAge){ incomePlans.push({name, monthly, startAge, endAge}); renderIncomeTable(); recalc(); scheduleAutosave(); }
+function existingIncomeAt(age){
+  return incomePlans.reduce((sum,p)=> sum + ((age >= p.startAge && age <= p.endAge) ? p.monthly*12 : 0), 0);
+}
+
+/* ---------------- lump sum payouts ---------------- */
+let lumpSumPlans = [];
+
+function renderLumpSumTable(){
+  const body = document.getElementById('lumpSumBody');
+  if(lumpSumPlans.length === 0){
+    body.innerHTML = '<tr><td colspan="4" class="muted" style="padding:10px 0; border-bottom:none;">No lump sum payouts added yet.</td></tr>';
+    return;
+  }
+  body.innerHTML = '';
+  lumpSumPlans.forEach((row, idx)=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="text" value="${row.name}" oninput="updateLumpSumField(${idx}, 'name', this.value)"></td>
+      <td style="text-align:right;"><input type="number" value="${row.amount}" min="0" step="1000" oninput="updateLumpSumField(${idx}, 'amount', this.value)"></td>
+      <td style="text-align:right;"><input type="number" value="${row.age}" min="0" max="120" oninput="updateLumpSumField(${idx}, 'age', this.value)"></td>
+      <td><button class="exp-remove" onclick="removeLumpSumRow(${idx})" title="Remove">✕</button></td>`;
+    body.appendChild(tr);
+  });
+}
+function updateLumpSumField(idx, field, val){
+  lumpSumPlans[idx][field] = (field === 'name') ? val : (parseFloat(val) || 0);
+  recalc();
+  scheduleAutosave();
+}
+function removeLumpSumRow(idx){ lumpSumPlans.splice(idx,1); renderLumpSumTable(); recalc(); scheduleAutosave(); }
+function addLumpSumRow(name, amount, age){ lumpSumPlans.push({name, amount, age}); renderLumpSumTable(); recalc(); scheduleAutosave(); }
+function lumpSumAt(age){
+  return lumpSumPlans.reduce((sum,p)=> sum + (p.age === age ? p.amount : 0), 0);
+}
+
+/* ---------------- sliders ---------------- */
+function bindSlider(id, valId, suffix, decimals){
+  decimals = decimals || 1;
+  const el = document.getElementById(id);
+  const val = document.getElementById(valId);
+  el.addEventListener('input', ()=>{ val.textContent = parseFloat(el.value).toFixed(decimals)+suffix; recalc(); });
+}
+bindSlider('inflation','inflationVal','%');
+
+let cpfOn = true;
+function toggleCPF(){
+  cpfOn = !cpfOn;
+  document.getElementById('cpfToggle').classList.toggle('on', cpfOn);
+  document.getElementById('cpfInputs').style.opacity = cpfOn ? '1' : '0.4';
+  document.getElementById('cpfInputs').style.pointerEvents = cpfOn ? 'auto' : 'none';
+  recalc();
+}
+
+/* ---------------- helpers ---------------- */
+function setLifeExpectancy(age){
+  document.getElementById('lifeExpectancy').value = age;
+  recalc();
+  scheduleAutosave();
+}
+function syncAgeChips(){
+  const val = document.getElementById('lifeExpectancy').value;
+  document.querySelectorAll('.age-chip').forEach(chip=>{
+    chip.classList.toggle('active', chip.textContent.trim() === String(val));
+  });
+}
+function fmt(n){
+  return '$' + Math.round(n).toLocaleString('en-SG');
+}
+function fmtCompact(n){
+  if(Math.abs(n) >= 1000000) return '$' + (n/1000000).toFixed(2) + 'M';
+  if(Math.abs(n) >= 1000) return '$' + (n/1000).toFixed(0) + 'K';
+  return fmt(n);
+}
+
+/* ---------------- core calculation ---------------- */
+function recalc(){
+  const currentAge = parseInt(document.getElementById('currentAge').value) || 0;
+  const retirementAge = parseInt(document.getElementById('retirementAge').value) || 0;
+  const lifeExpectancy = parseInt(document.getElementById('lifeExpectancy').value) || 0;
+  syncAgeChips();
+  const currentSavings = parseFloat(document.getElementById('currentSavings').value) || 0;
+  const inflation = parseFloat(document.getElementById('inflation').value) / 100;
+  const cpfMonthly = cpfOn ? (parseFloat(document.getElementById('cpfMonthly').value) || 0) : 0;
+  const cpfStartAge = parseInt(document.getElementById('cpfStartAge').value) || 65;
+
+  if(retirementAge <= currentAge || lifeExpectancy <= retirementAge){
+    document.getElementById('yearTableBody').innerHTML = '<tr><td colspan="8" style="text-align:center; font-family:IBM Plex Sans;">Check that retirement age is after current age, and plan age is after retirement age.</td></tr>';
+    return;
+  }
+
+  const monthlyExpenseToday = expenseRows.reduce((s,r)=>s+r.amt, 0);
+  const annualExpenseToday = monthlyExpenseToday * 12;
+  const premiumAnnualFlat = premiumRows.reduce((s,r)=>s+r.amt, 0) * 12;
+  const yearsToRetire = retirementAge - currentAge;
+
+  // year-by-year retirement need
+  const rows = [];
+  for(let a = retirementAge; a <= lifeExpectancy; a++){
+    const yearsFromNow = a - currentAge;
+    const annualExpense = annualExpenseToday * Math.pow(1+inflation, yearsFromNow);
+    const cpfOffsetAnnual = (a >= cpfStartAge) ? cpfMonthly * 12 : 0;
+    const existingIncomeAnnual = existingIncomeAt(a);
+    const lumpSumAnnual = lumpSumAt(a);
+    const netAnnualRaw = annualExpense + premiumAnnualFlat - cpfOffsetAnnual - existingIncomeAnnual - lumpSumAnnual;
+    rows.push({
+      age:a,
+      monthlyExpense: annualExpense/12,
+      premiumMonthly: premiumAnnualFlat/12,
+      cpfOffsetMonthly: cpfOffsetAnnual/12,
+      existingIncomeMonthly: existingIncomeAnnual/12,
+      lumpSumAmount: lumpSumAnnual,
+      netMonthly: netAnnualRaw/12,
+      netAnnual: netAnnualRaw
+    });
+  }
+
+  // required corpus = simple sum of nominal net need, no investment growth assumed
+  let requiredCorpus = 0;
+  rows.forEach(r=>{ requiredCorpus += r.netAnnual; });
+
+  // simulate required glide (should end near zero, no growth applied)
+  let reqBal = requiredCorpus;
+  rows.forEach(r=>{
+    r.reqBalanceStart = reqBal;
+    reqBal = reqBal - r.netAnnual;
+  });
+
+  // required monthly savings to close the gap, no growth assumed
+  const shortfall = requiredCorpus - currentSavings;
+  const nMonths = yearsToRetire*12;
+  const requiredMonthlySavings = shortfall <= 0 ? 0 : shortfall / nMonths;
+
+  // projected trajectory using current savings alone, no further contributions, no growth
+  const accumPoints = [];
+  for(let a=currentAge; a<=retirementAge; a++){
+    accumPoints.push({age:a, balance:currentSavings});
+  }
+  const actualRetirementBalance = currentSavings;
+
+  // projected drawdown using that balance, no growth
+  const decumPoints = [];
+  let pBal = actualRetirementBalance;
+  let depletedAge = null;
+  rows.forEach(r=>{
+    decumPoints.push({age:r.age, balance:pBal});
+    pBal = pBal - r.netAnnual;
+    if(pBal < 0 && depletedAge === null && r.age < lifeExpectancy){ depletedAge = r.age; }
+  });
+
+  const projectedGlide = accumPoints.concat(decumPoints);
+  // required glide during accumulation: illustrative ramp from 0 to the required corpus, for visual reference only
+  const reqAccumPoints = [];
+  for(let a=currentAge; a<=retirementAge; a++){
+    const t = (a-currentAge)/yearsToRetire;
+    reqAccumPoints.push({age:a, balance: requiredCorpus * Math.pow(t, 1.6)});
+  }
+  const reqDecumPoints = rows.map(r=>({age:r.age, balance:r.reqBalanceStart}));
+  const requiredFullGlide = reqAccumPoints.concat(reqDecumPoints);
+
+  // ---------------- render results ----------------
+  document.getElementById('outCorpus').textContent = fmtCompact(requiredCorpus);
+  document.getElementById('outCorpus').title = fmt(requiredCorpus);
+  document.getElementById('outFirstExpense').textContent = fmt(rows[0].monthlyExpense);
+  document.getElementById('outRequiredSavings').textContent = fmt(requiredMonthlySavings) + '/mo';
+
+  const outcomeEl = document.getElementById('outProjectedOutcome');
+  const outcomeSub = document.getElementById('outProjectedSub');
+  if(depletedAge){
+    outcomeEl.textContent = 'Runs out at ' + depletedAge;
+    outcomeEl.style.color = 'var(--warn)';
+    outcomeSub.textContent = 'Current savings alone are projected to be depleted before age ' + lifeExpectancy;
+  } else {
+    outcomeEl.textContent = 'Lasts to ' + lifeExpectancy;
+    outcomeEl.style.color = 'var(--good)';
+    outcomeSub.textContent = 'Current savings alone are projected to last through your planned age';
+  }
+
+  const banner = document.getElementById('statusBanner');
+  if(requiredMonthlySavings <= 0){
+    banner.className = 'status-banner good';
+    banner.innerHTML = `<span>✓</span><span><strong>Already on track.</strong> Current savings alone are projected to reach the required nest egg by retirement age — no further contributions needed.</span>`;
+  } else {
+    banner.className = 'status-banner warn';
+    banner.innerHTML = `<span>!</span><span><strong>Gap identified.</strong> To reach the required nest egg by retirement age, you'd need to save or invest ${fmt(requiredMonthlySavings)}/mo from now.</span>`;
+  }
+
+  // year table
+  const tbody = document.getElementById('yearTableBody');
+  tbody.innerHTML = rows.map(r=>{
+    const isDepleted = depletedAge && r.age >= depletedAge;
+    return `<tr class="${isDepleted ? 'depleted':''}">
+      <td>${r.age}</td>
+      <td>${fmt(r.monthlyExpense)}</td>
+      <td>${r.premiumMonthly > 0 ? '+'+fmt(r.premiumMonthly) : '—'}</td>
+      <td>${r.cpfOffsetMonthly > 0 ? '−'+fmt(r.cpfOffsetMonthly) : '—'}</td>
+      <td>${r.existingIncomeMonthly > 0 ? '−'+fmt(r.existingIncomeMonthly) : '—'}</td>
+      <td>${r.lumpSumAmount > 0 ? '−'+fmt(r.lumpSumAmount) : '—'}</td>
+      <td class="${r.netMonthly < 0 ? 'surplus' : ''}">${r.netMonthly < 0 ? '+'+fmt(Math.abs(r.netMonthly))+' surplus' : fmt(r.netMonthly)}</td>
+      <td>${fmtCompact(r.reqBalanceStart)}</td>
+    </tr>`;
+  }).join('');
+
+  drawChart(requiredFullGlide, projectedGlide, currentAge, lifeExpectancy, retirementAge);
+}
+
+/* ---------------- chart ---------------- */
+function drawChart(reqGlide, projGlide, minAge, maxAge, retireAge){
+  const svg = document.getElementById('chart');
+  const W = 880, H = 260, padL = 56, padR = 16, padT = 14, padB = 30;
+  const allBalances = reqGlide.concat(projGlide).map(p=>p.balance);
+  let maxVal = Math.max(...allBalances, 1);
+  let minVal = Math.min(...allBalances, 0);
+  if(minVal > 0) minVal = 0;
+  const xScale = age => padL + (age-minAge)/(maxAge-minAge) * (W-padL-padR);
+  const yScale = val => H-padB - (val-minVal)/(maxVal-minVal) * (H-padT-padB);
+
+  function toPath(points){
+    return points.map((p,i)=> (i===0?'M':'L') + xScale(p.age).toFixed(1) + ',' + yScale(p.balance).toFixed(1)).join(' ');
+  }
+
+  let gridlines = '';
+  const steps = 4;
+  for(let i=0;i<=steps;i++){
+    const val = minVal + (maxVal-minVal)*i/steps;
+    const y = yScale(val);
+    gridlines += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="rgba(27,35,29,0.08)" stroke-width="1"/>`;
+    gridlines += `<text x="${padL-8}" y="${y+4}" text-anchor="end" font-family="IBM Plex Mono" font-size="10" fill="rgba(27,35,29,0.5)">${fmtCompact(val)}</text>`;
+  }
+
+  const retireX = xScale(retireAge);
+  const zeroY = yScale(0);
+
+  svg.innerHTML = `
+    ${gridlines}
+    <line x1="${retireX}" y1="${padT}" x2="${retireX}" y2="${H-padB}" stroke="rgba(184,137,43,0.5)" stroke-width="1.5" stroke-dasharray="3,3"/>
+    <text x="${retireX}" y="${padT-2}" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="var(--gold)">retire ${retireAge}</text>
+    <line x1="${padL}" y1="${zeroY}" x2="${W-padR}" y2="${zeroY}" stroke="rgba(27,35,29,0.25)" stroke-width="1"/>
+    <path d="${toPath(reqGlide)}" fill="none" stroke="#B8892B" stroke-width="2.4"/>
+    <path d="${toPath(projGlide)}" fill="none" stroke="#1F3D31" stroke-width="2.4"/>
+    <text x="${padL}" y="${H-8}" font-family="IBM Plex Mono" font-size="10" fill="rgba(27,35,29,0.5)">${minAge}</text>
+    <text x="${W-padR}" y="${H-8}" text-anchor="end" font-family="IBM Plex Mono" font-size="10" fill="rgba(27,35,29,0.5)">${maxAge}</text>
+  `;
+}
+
+/* ---------------- client persistence ---------------- */
+let allClients = {};
+let currentClientId = null;
+let privacyMode = true;
+let autosaveTimer = null;
+
+function collectState(){
+  return {
+    currentAge: document.getElementById('currentAge').value,
+    retirementAge: document.getElementById('retirementAge').value,
+    lifeExpectancy: document.getElementById('lifeExpectancy').value,
+    currentSavings: document.getElementById('currentSavings').value,
+    inflation: document.getElementById('inflation').value,
+    cpfOn: cpfOn,
+    cpfMonthly: document.getElementById('cpfMonthly').value,
+    cpfStartAge: document.getElementById('cpfStartAge').value,
+    expenseRows: JSON.parse(JSON.stringify(expenseRows)),
+    premiumRows: JSON.parse(JSON.stringify(premiumRows)),
+    incomePlans: JSON.parse(JSON.stringify(incomePlans)),
+    lumpSumPlans: JSON.parse(JSON.stringify(lumpSumPlans))
+  };
+}
+
+function applyState(s){
+  document.getElementById('currentAge').value = s.currentAge;
+  document.getElementById('retirementAge').value = s.retirementAge;
+  document.getElementById('lifeExpectancy').value = s.lifeExpectancy;
+  document.getElementById('currentSavings').value = s.currentSavings;
+  document.getElementById('inflation').value = s.inflation;
+  document.getElementById('inflationVal').textContent = parseFloat(s.inflation).toFixed(1)+'%';
+  cpfOn = s.cpfOn;
+  document.getElementById('cpfToggle').classList.toggle('on', cpfOn);
+  document.getElementById('cpfInputs').style.opacity = cpfOn ? '1' : '0.4';
+  document.getElementById('cpfInputs').style.pointerEvents = cpfOn ? 'auto' : 'none';
+  document.getElementById('cpfMonthly').value = s.cpfMonthly;
+  document.getElementById('cpfStartAge').value = s.cpfStartAge;
+  expenseRows = JSON.parse(JSON.stringify(s.expenseRows));
+  premiumRows = JSON.parse(JSON.stringify(s.premiumRows || []));
+  incomePlans = JSON.parse(JSON.stringify(s.incomePlans || []));
+  lumpSumPlans = JSON.parse(JSON.stringify(s.lumpSumPlans || []));
+  renderExpenseTable();
+  renderPremiumTable();
+  renderIncomeTable();
+  renderLumpSumTable();
+}
+
+function defaultState(){
+  return {
+    currentAge:35, retirementAge:55, lifeExpectancy:85,
+    currentSavings:50000,
+    inflation:3.0,
+    cpfOn:true, cpfMonthly:1670, cpfStartAge:65,
+    expenseRows:[
+      {cat:'Housing (mortgage / rental / conservancy)', amt:1200},
+      {cat:'Food & groceries', amt:800},
+      {cat:'Transport', amt:300},
+      {cat:'Utilities & household', amt:250},
+      {cat:'Healthcare & insurance', amt:400},
+      {cat:'Leisure, travel & hobbies', amt:500},
+      {cat:'Family support', amt:300},
+      {cat:'Miscellaneous / buffer', amt:250}
+    ],
+    incomePlans: [],
+    lumpSumPlans: [],
+    premiumRows: []
+  };
+}
+
+async function loadClients(){
+  try{
+    if(typeof window.storage !== 'undefined' && window.storage){
+      const res = await window.storage.get('clients', false);
+      allClients = (res && res.value) ? JSON.parse(res.value) : {};
+    } else {
+      const raw = localStorage.getItem('fireCalcClients');
+      allClients = raw ? JSON.parse(raw) : {};
+    }
+  }catch(e){
+    allClients = {};
+  }
+  renderClientList();
+}
+
+async function persistClients(){
+  const statusEl = document.getElementById('saveStatus');
+  statusEl.textContent = 'Saving…';
+  try{
+    if(typeof window.storage !== 'undefined' && window.storage){
+      const result = await window.storage.set('clients', JSON.stringify(allClients), false);
+      statusEl.textContent = result ? 'Saved' : 'Save failed';
+    } else {
+      localStorage.setItem('fireCalcClients', JSON.stringify(allClients));
+      statusEl.textContent = 'Saved';
+    }
+  }catch(e){
+    statusEl.textContent = 'Save failed';
+  }
+  setTimeout(()=>{ if(statusEl.textContent !== 'Saving…') statusEl.textContent = ''; }, 2500);
+}
+
+function maskName(name){
+  return name.split(' ').filter(Boolean).map(w => w[0].toUpperCase() + '*'.repeat(Math.max(w.length-1,1))).join(' ');
+}
+
+function renderClientList(){
+  const list = document.getElementById('clientList');
+  const ids = Object.keys(allClients);
+  if(ids.length === 0){
+    list.innerHTML = '<div class="client-empty">No saved clients yet.</div>';
+    return;
+  }
+  list.innerHTML = ids.map((id)=>{
+    const c = allClients[id];
+    const label = privacyMode ? maskName(c.name) : c.name;
+    const active = id === currentClientId ? 'active' : '';
+    return `<div class="client-row ${active}" onclick="loadClient('${id}')">
+      <span class="cname">${label}</span>
+      <button class="cdel" onclick="deleteClient('${id}', event)" title="Delete">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function togglePrivacy(){
+  privacyMode = !privacyMode;
+  document.getElementById('privacyBtn').classList.toggle('on', privacyMode);
+  renderClientList();
+}
+
+function newClient(){
+  currentClientId = null;
+  document.getElementById('clientNameInput').value = '';
+  applyState(defaultState());
+  renderClientList();
+  recalc();
+}
+
+function saveCurrentClient(){
+  const name = document.getElementById('clientNameInput').value.trim();
+  const statusEl = document.getElementById('saveStatus');
+  if(!name){
+    statusEl.textContent = 'Enter a client name first';
+    setTimeout(()=>{ statusEl.textContent = ''; }, 2500);
+    return;
+  }
+  const id = currentClientId || ('c_' + Date.now());
+  currentClientId = id;
+  allClients[id] = { name, state: collectState() };
+  persistClients();
+  renderClientList();
+}
+
+function loadClient(id){
+  const c = allClients[id];
+  if(!c) return;
+  currentClientId = id;
+  document.getElementById('clientNameInput').value = c.name;
+  applyState(c.state);
+  renderClientList();
+  recalc();
+}
+
+function deleteClient(id, evt){
+  evt.stopPropagation();
+  if(!confirm('Delete this client\u2019s saved data? This cannot be undone.')) return;
+  delete allClients[id];
+  if(currentClientId === id){ newClient(); }
+  persistClients();
+  renderClientList();
+}
+
+function scheduleAutosave(){
+  if(!currentClientId) return;
+  clearTimeout(autosaveTimer);
+  autosaveTimer = setTimeout(()=>{
+    allClients[currentClientId].state = collectState();
+    persistClients();
+  }, 900);
+}
+
+/* ---------------- init ---------------- */
+document.querySelectorAll('.input-grid input[type=number]').forEach(el=>{
+  el.addEventListener('input', ()=>{ recalc(); scheduleAutosave(); });
+});
+document.getElementById('clientNameInput').addEventListener('input', ()=>{
+  if(currentClientId && allClients[currentClientId]){
+    allClients[currentClientId].name = document.getElementById('clientNameInput').value.trim() || allClients[currentClientId].name;
+    renderClientList();
+    scheduleAutosave();
+  }
+});
+['inflation','cpfMonthly','cpfStartAge'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', scheduleAutosave);
+});
+document.getElementById('cpfToggle').addEventListener('click', scheduleAutosave);
+
+renderExpenseTable();
+renderPremiumTable();
+renderIncomeTable();
+renderLumpSumTable();
+syncAgeChips();
+recalc();
+loadClients();
+</script>
+</body>
+</html>
